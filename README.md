@@ -4,7 +4,7 @@ Notes and tasks and buttons you've neglected gather dust. Open a note or tick a 
 
 Dusty is [Dusty Notes](https://github.com/rainpour/obsidian-dusty-notes) and [Dusty Tasks](https://github.com/rainpour/obsidian-dusty-tasks) in one plugin, with dust on the interface and Spring clean on top.
 
-- **Dusty notes.** Notes you haven't opened in a while gather dust in the file explorer. Docs can gather dust by when they last changed or were reviewed instead.
+- **Dusty notes.** Notes you haven't opened in a while gather dust in the file explorer, and so does a folder once all its notes have. Docs can gather dust by when they last changed or were reviewed instead.
 - **Dusty tasks.** Tasks you've left undone gather dust where they sit in your notes. A task keeps its dust when it rolls over to another note.
 - **Dusty interface.** Ribbon icons and sidebar tabs and buttons and menu items you don't use gather dust. Click one to blow it off.
 - **Spring clean.** The sparkles icon opens a pane of your dustiest notes and tasks and interface, the dustiest first. It also lists plugins whose commands and icons you haven't used in a while, which you might turn off.
