@@ -2,7 +2,7 @@
 
 Notes and tasks and buttons you've neglected gather dust. Open a note or tick a task or click a button to blow the dust off. Spring clean shows the dustiest of everything in one place.
 
-Dusty is [Dusty Notes](https://github.com/rainpour/obsidian-dusty-notes) and [Dusty Tasks](https://github.com/rainpour/obsidian-dusty-tasks) in one plugin, with dust on the interface and Spring clean on top.
+Dusty is [Dusty Notes](https://community.obsidian.md/plugins/dusty-notes) and [Dusty Tasks](https://community.obsidian.md/plugins/dusty-tasks) in one plugin, with dust on the interface and Spring clean on top.
 
 - **Dusty notes.** Notes you haven't opened in a while gather dust in the file explorer, and so does a folder once all its notes have. Docs can gather dust by when they last changed or were reviewed instead.
 - **Dusty tasks.** Tasks you've left undone gather dust where they sit in your notes. A task keeps its dust when it rolls over to another note.
