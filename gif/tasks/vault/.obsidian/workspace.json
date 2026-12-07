@@ -1,0 +1,18 @@
+{
+  "main": {
+    "id": "main",
+    "type": "split",
+    "children": [{ "id": "tabs", "type": "tabs", "children": [{ "id": "note", "type": "leaf", "state": { "type": "markdown", "state": { "file": "Around the house.md", "mode": "source", "source": false } } }] }],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "left",
+    "type": "split",
+    "children": [{ "id": "left-tabs", "type": "tabs", "children": [{ "id": "files", "type": "leaf", "state": { "type": "file-explorer", "state": { "sortOrder": "alphabetical" } } }] }],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "right": { "id": "right", "type": "split", "children": [], "direction": "horizontal", "width": 300, "collapsed": true },
+  "active": "note"
+}

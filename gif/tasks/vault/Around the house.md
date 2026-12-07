@@ -1,0 +1,7 @@
+- [ ] Fix the garden gate
+- [ ] Buy a new kettle
+- [ ] Clean the gutters
+- [ ] Water the plants
+- [ ] Book the chimney sweep
+- [ ] Paint the fence
+- [ ] Hang the hallway mirror
