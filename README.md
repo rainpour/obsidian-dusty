@@ -20,25 +20,10 @@ Dusty notices what you click and the commands you run, from the command palette 
 
 See each part's README for how its dust works and its settings. Dusty's settings show both parts' settings one after the other.
 
-## Switching from Dusty Notes or Dusty Tasks
+## Reviews
 
-Turn Dusty on and it takes over. Dusty Notes and Dusty Tasks turn themselves off while Dusty is on. The first time Dusty runs it reads what they saved, so every note and task keeps its dust. You can then uninstall them.
+<img src="https://raw.githubusercontent.com/rainpour/obsidian-dusty-theme/main/docs/review.png" alt="Henry the vacuum cleaner saying Dusty keeps me regular" width="420">
 
-## Development
+<img src="https://raw.githubusercontent.com/rainpour/obsidian-dusty-theme/main/docs/review-mites.png" alt="A dust mite under a microscope saying I love Dusty!" width="427">
 
-Dusty runs the parts' own code from the releases [parts.json](parts.json) names. Change a part in its own repo, release it, then name the new release in `parts.json`.
-
-```sh
-npm run build
-npm test
-```
-
-`npm run build` reads each part from a folder beside this one, like `../obsidian-dusty-notes`. `NOTES_DIR` and `TASKS_DIR` read them from elsewhere. `NOTES_REF` and `TASKS_REF` build from another commit than the release, like `NOTES_REF=HEAD`.
-
-### GIFs
-
-`npm run gif notes` and `npm run gif tasks` record each part's GIF into its folder's `docs`. Each plays `gif/<part>/take.mjs` on the demo vault in `gif/<part>/vault` in a throwaway Obsidian with the part as it is in its folder. It needs macOS with Obsidian and gifsicle and a Python with Pillow, or `PYTHON` naming one.
-
-## License
-
-[MPL 2.0](LICENSE.txt)
+<img src="https://raw.githubusercontent.com/rainpour/obsidian-dusty-theme/main/docs/review-stardust.png" alt="The Pillars of Creation saying We're all made of stardust. Dusty gets it." width="449">
