@@ -24,7 +24,7 @@ const built = Object.keys(parts).map((key) => {
 const main = [
   "'use strict';",
   '',
-  `// Built by bin/build.mjs from ${built.map(({ name, version }) => `${name} ${version}`).join(' and ')} and src/dusty.js, which to change rather than this.`,
+  `// Built by bin/build.mjs from ${built.map(({ name, version }) => `${name} ${version}`).join(' and ')} and src/, which to change rather than this.`,
   'const parts = {',
   ...built.map(({ key, main }) => `  ${key}(module, exports, require) {\n${main}\n  },`),
   '};',
@@ -36,7 +36,7 @@ const main = [
   '  return module.exports;',
   '}',
   '',
-  fs.readFileSync(path.join(root, 'src/dusty.js'), 'utf8').replace(/^'use strict';\n\n/, '')
+  ...['src/interface.js', 'src/dusty.js'].map((file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/^'use strict';\n\n/, ''))
 ].join('\n');
 
 const styles = [

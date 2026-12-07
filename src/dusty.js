@@ -1,7 +1,7 @@
 'use strict';
 
-// Notes and tasks you've neglected gather dust and Spring clean shows the dustiest of both, by running Dusty Notes and Dusty Tasks inside it.
-const { ItemView, Plugin, PluginSettingTab, Setting, debounce } = require('obsidian');
+// Notes and tasks and the interface you've neglected gather dust and Spring clean shows the dustiest, running Dusty Notes and Dusty Tasks inside it.
+const { ItemView, Platform, Plugin, PluginSettingTab, Setting, debounce } = require('obsidian');
 
 const VIEW = 'dusty-spring-clean';
 // Each part by the key its saved data goes under, with the id it has as a plugin of its own.
@@ -18,6 +18,10 @@ class DustyPlugin extends Plugin {
     // Each part's settings tab with its name, which Dusty's own tab shows one after another.
     this.settingSections = [];
     this.parts = Object.fromEntries(PARTS.map(({ key, name, Part }) => [key, this.addChild(this.partPlugin(key, name, Part))]));
+    const saveInterface = debounce(() => this.saveData(this.data), 1000, true);
+    this.interface = new InterfaceDust(this.app, this.data.interface, { save: saveInterface, dustLevel: PARTS[1].Part.dustLevel });
+    this.data.interface = this.interface.data;
+    this.interface.start(this);
 
     this.addSettingTab(new DustySettingTab(this.app, this));
     this.registerView(VIEW, (leaf) => new SpringCleanView(leaf, this));
@@ -55,13 +59,20 @@ class DustyPlugin extends Plugin {
     if (took) await this.saveData(this.data);
   }
 
-  // Every dusty note and task the dustiest first with its days and level.
-  async springClean() {
+  // Every dusty note and task and interface element and plugin the dustiest first with its days and level.
+  async springClean(root = document) {
     const { notes, tasks } = this.parts;
     return {
       notes: notes.dustyNotes().map(([file, days]) => ({ file, days, level: notes.levelOf(file) })),
-      tasks: (await tasks.dustyTasks()).map(({ file, task, days }) => ({ file, task, days, level: tasks.levelOf(task, file) }))
+      tasks: (await tasks.dustyTasks()).map(({ file, task, days }) => ({ file, task, days, level: tasks.levelOf(task, file) })),
+      elements: this.interface.dustyElements(root),
+      plugins: this.interface.dustyPlugins()
     };
+  }
+
+  async saveSettings() {
+    await this.saveData(this.data);
+    this.interface.draw();
   }
 
   async openSpringClean() {
@@ -91,35 +102,55 @@ class SpringCleanView extends ItemView {
   }
 
   async show() {
-    const { notes, tasks } = await this.plugin.springClean();
+    const { notes, tasks, elements, plugins } = await this.plugin.springClean();
     const el = this.contentEl;
     el.empty();
     el.addClass('dusty-spring-clean');
-    el.createEl('p', { cls: 'dusty-spring-clean-summary', text: springCleanSummary(notes.length, tasks.length) });
+    el.createEl('p', { cls: 'dusty-spring-clean-summary', text: springCleanSummary({ note: notes.length, task: tasks.length, button: elements.length, plugin: plugins.length }) });
     this.showDusty('Notes', notes, ({ file }) => file.basename, ({ days }) => `${days} days`, ({ file }) => this.app.workspace.getLeaf(false).openFile(file));
     this.showDusty('Tasks', tasks, ({ task }) => task.text, ({ file, days }) => `${file.basename} · ${days} days`, ({ file, task }) => {
       this.app.workspace.getLeaf(false).openFile(file, { state: { mode: 'source' }, eState: { line: task.number } });
     });
+    this.showDusty('Interface', elements, ({ name }) => name, ({ area, days }) => `${INTERFACE_AREAS[area].name} · ${days} days`, null, (row, { key }) => {
+      row.createEl('button', { text: 'Keep clean' }).addEventListener('click', () => {
+        this.plugin.interface.keepClean(key);
+        this.show();
+      });
+    });
+    this.showDusty('Plugins', plugins, ({ name }) => name, ({ days }) => `Unused for ${days} days`, () => {
+      this.app.setting.open();
+      this.app.setting.openTabById('community-plugins');
+    });
   }
 
-  showDusty(heading, items, name, detail, open) {
+  // A heading then a row for each item, dusty as it is, opening it when clicked and with extra things added by add.
+  showDusty(heading, items, name, detail, open, add) {
     if (!items.length) return;
 
     this.contentEl.createEl('h4', { text: heading });
     for (const item of items) {
       const row = this.contentEl.createDiv({ cls: 'dusty-spring-clean-item', attr: { 'data-dust': String(item.level) } });
-      row.createDiv({ cls: 'dusty-spring-clean-name', text: name(item) });
-      row.createDiv({ cls: 'dusty-spring-clean-detail', text: detail(item) });
-      row.addEventListener('click', () => open(item));
+      const text = row.createDiv({ cls: 'dusty-spring-clean-text' });
+      text.createDiv({ cls: 'dusty-spring-clean-name', text: name(item) });
+      text.createDiv({ cls: 'dusty-spring-clean-detail', text: detail(item) });
+      if (open) row.addEventListener('click', () => open(item));
+      else row.addClass('is-static');
+      add?.(row, item);
     }
   }
 }
 
-function springCleanSummary(notes, tasks) {
-  if (!notes && !tasks) return 'Nothing is dusty. Your vault is spotless.';
+// Whether menus are the computer's own, as they are on a Mac unless Native menus is turned off.
+function nativeMenus(app) {
+  return app.vault.getConfig?.('nativeMenus') ?? Platform.isMacOS;
+}
 
-  const count = (n, thing) => `${n} dusty ${thing}${n === 1 ? '' : 's'}`;
-  return `${count(notes, 'note')} and ${count(tasks, 'task')}, the dustiest first.`;
+// How many of each thing are dusty, like '3 dusty notes and 1 dusty task', leaving out those with none.
+function springCleanSummary(counts) {
+  const dusty = Object.entries(counts).filter(([, n]) => n).map(([thing, n]) => `${n} dusty ${thing}${n === 1 ? '' : 's'}`);
+  if (!dusty.length) return 'Nothing is dusty. Your vault is spotless.';
+
+  return `${dusty.join(' and ')}. The dustiest are first.`;
 }
 
 class DustySettingTab extends PluginSettingTab {
@@ -128,16 +159,57 @@ class DustySettingTab extends PluginSettingTab {
     this.plugin = plugin;
   }
 
-  // Each part's settings under its name, each in its own element as each empties its own when it shows.
+  // Interface dust's settings then each part's under its name, each part in its own element as each empties its own when it shows.
   display() {
     this.containerEl.empty();
+    this.displayInterface();
     for (const { name, tab } of this.plugin.settingSections) {
       new Setting(this.containerEl).setName(name).setHeading();
       tab.containerEl = this.containerEl.createDiv();
       tab.display();
     }
   }
+
+  displayInterface() {
+    const { interface: interfaceDust } = this.plugin;
+    const { settings } = interfaceDust;
+    const changed = () => this.plugin.saveSettings();
+    new Setting(this.containerEl).setName('Interface').setHeading();
+    new Setting(this.containerEl)
+      .setName('Dust the interface')
+      .setDesc("Ribbon icons and tabs and buttons and menu items you don't use gather dust. So do plugins whose commands and icons you don't use, in Spring clean.")
+      .addToggle((toggle) => toggle.setValue(settings.on).onChange((on) => {
+        settings.on = on;
+        changed();
+        this.display();
+      }));
+    if (!settings.on) return;
+
+    new Setting(this.containerEl)
+      .setName('Days before dust')
+      .setDesc('Days something goes unused before it gets dusty. It gets dustier at three and six times as long.')
+      .addText((text) => text.setValue(String(settings.dustAfterDays)).onChange((value) => {
+        if (Number(value) > 0) settings.dustAfterDays = Number(value);
+        changed();
+      }));
+    for (const [area, { name }] of Object.entries(INTERFACE_AREAS)) {
+      const setting = new Setting(this.containerEl).setName(name).addToggle((toggle) => toggle.setValue(settings.areas[area]).onChange((on) => {
+        settings.areas[area] = on;
+        changed();
+      }));
+      if (area === 'menus' && nativeMenus(this.app)) setting.setDesc("Your menus are your computer's own, which Dusty can't see. Turn off Native menus under Appearance to dust them.");
+    }
+    for (const key of interfaceDust.data.keptClean) {
+      new Setting(this.containerEl)
+        .setName(key.replace(/^(label|menu):/, ''))
+        .setDesc('Kept clean')
+        .addButton((button) => button.setButtonText('Let it gather dust').onClick(() => {
+          interfaceDust.undoKeepClean(key);
+          this.display();
+        }));
+    }
+  }
 }
 
 module.exports = DustyPlugin;
-Object.assign(module.exports, { springCleanSummary });
+Object.assign(module.exports, { springCleanSummary, InterfaceDust });

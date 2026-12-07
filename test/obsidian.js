@@ -23,6 +23,8 @@ class Component {
   unload() { this.onunload?.(); this.unloaded = true; }
   registerEvent() {}
   registerInterval() {}
+  register(fn) { (this.cleanups ??= []).push(fn); }
+  registerDomEvent(el, type, fn) { (this.domEvents ??= []).push([type, fn]); }
 }
 
 class Plugin extends Component {
@@ -49,14 +51,28 @@ class Notice {
   constructor(message) { Notice.messages.push(message); }
 }
 
-class PluginSettingTab {}
+class PluginSettingTab {
+  constructor(app, plugin) { Object.assign(this, { app, plugin }); }
+}
 
 class Setting {
   static made = [];
 
   constructor() { Setting.made.push(this); }
   setName(name) { this.name = name; return this; }
+  setDesc(desc) { this.desc = desc; return this; }
   setHeading() { this.heading = true; return this; }
+  addToggle(make) { make(this.toggle = new Control()); return this; }
+  addText(make) { make(this.text = new Control()); return this; }
+  addButton(make) { make(this.button = new Control()); return this; }
+}
+
+// A toggle or text box or button whose change or click a test can set off.
+class Control {
+  setValue(value) { this.value = value; return this; }
+  setButtonText(text) { this.text = text; return this; }
+  onChange(fn) { this.change = fn; return this; }
+  onClick(fn) { this.click = fn; return this; }
 }
 
 class FuzzySuggestModal {
@@ -65,7 +81,7 @@ class FuzzySuggestModal {
 }
 
 class TFile {}
-const Platform = { isMobile: false };
+const Platform = { isMobile: false, isMacOS: false };
 const editorInfoField = Symbol('editorInfoField');
 
 // Runs at once as tests needn't wait.

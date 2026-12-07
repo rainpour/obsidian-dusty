@@ -55,3 +55,57 @@
   opacity: 0.9;
   background-size: 17px 9px, 29px 13px, 37px 17px;
 }
+
+.dusty-spring-clean-item {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.dusty-spring-clean-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dusty-spring-clean-item.is-static {
+  cursor: default;
+}
+
+/* Clicking a dusty button or tab or menu item blows its specks off to the right. */
+.dusty-ui-blowing {
+  position: relative;
+}
+
+.dusty-ui-blowing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle, rgba(130, 100, 55, 0.7) 0.8px, transparent 1.3px),
+    radial-gradient(circle, rgba(130, 100, 55, 0.55) 0.6px, transparent 1.1px),
+    radial-gradient(circle, rgba(150, 120, 70, 0.6) 1px, transparent 1.5px);
+  background-size: 11px 7px, 13px 9px, 17px 11px;
+  background-position: 2px 1px, 7px 4px, 3px 6px;
+  animation: dusty-ui-blow 0.9s ease-in forwards;
+}
+
+@keyframes dusty-ui-blow {
+  30% {
+    transform: translate(3px, -1px);
+  }
+
+  to {
+    transform: translate(30px, -8px) scale(1.2);
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dusty-ui-blowing::after {
+    animation: none;
+    opacity: 0;
+  }
+}
