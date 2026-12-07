@@ -1,0 +1,30 @@
+# Dusty
+
+Notes and tasks you've neglected gather dust. Open a note or tick a task to blow the dust off. Spring clean shows the dustiest of both in one place.
+
+Dusty is [Dusty Notes](https://github.com/rainpour/obsidian-dusty-notes) and [Dusty Tasks](https://github.com/rainpour/obsidian-dusty-tasks) in one plugin, with Spring clean on top.
+
+- **Dusty notes.** Notes you haven't opened in a while gather dust in the file explorer. Docs can gather dust by when they last changed or were reviewed instead.
+- **Dusty tasks.** Tasks you've left undone gather dust where they sit in your notes. A task keeps its dust when it rolls over to another note.
+- **Spring clean.** The sparkles icon opens a pane of your dustiest notes and tasks, the dustiest first. Click one to go straight to it.
+
+See each part's README for how its dust works and its settings. Dusty's settings show both parts' settings one after the other.
+
+## Switching from Dusty Notes or Dusty Tasks
+
+Turn Dusty on and it takes over. Dusty Notes and Dusty Tasks turn themselves off while Dusty is on. The first time Dusty runs it reads what they saved, so every note and task keeps its dust. You can then uninstall them.
+
+## Development
+
+Dusty runs the parts' own code from the releases [parts.json](parts.json) names. Change a part in its own repo, release it, then name the new release in `parts.json`.
+
+```sh
+npm run build
+npm test
+```
+
+`npm run build` reads each part from a folder beside this one, like `../obsidian-dusty-notes`. `NOTES_DIR` and `TASKS_DIR` read them from elsewhere. `NOTES_REF` and `TASKS_REF` build from another commit than the release, like `NOTES_REF=HEAD`.
+
+## License
+
+[MPL 2.0](LICENSE.txt)

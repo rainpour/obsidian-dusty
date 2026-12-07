@@ -1,0 +1,10 @@
+{
+  "id": "dusty",
+  "name": "Dusty",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Notes and tasks you've neglected gather dust. Open a note or tick a task to blow it off. Spring clean shows the dustiest of both. Includes Dusty Notes and Dusty Tasks.",
+  "author": "Raindown",
+  "authorUrl": "https://raindown.dev",
+  "isDesktopOnly": false
+}

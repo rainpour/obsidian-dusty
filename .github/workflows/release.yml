@@ -1,0 +1,60 @@
+name: release
+
+# Builds Dusty from src and the parts' releases in parts.json and tests it, and a tag matching the manifest's version attests and releases its files.
+
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Read the parts' releases
+        id: parts
+        run: |
+          echo "notes=$(node -p "require('./parts.json').notes.version")" >> "$GITHUB_OUTPUT"
+          echo "tasks=$(node -p "require('./parts.json').tasks.version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: rainpour/obsidian-dusty-notes
+          ref: ${{ steps.parts.outputs.notes }}
+          path: build/notes
+      - uses: actions/checkout@v7
+        with:
+          repository: rainpour/obsidian-dusty-tasks
+          ref: ${{ steps.parts.outputs.tasks }}
+          path: build/tasks
+      - run: node bin/build.mjs
+        env:
+          NOTES_DIR: build/notes
+          TASKS_DIR: build/tasks
+      - run: npm test
+      - name: Check the tag is the manifest's version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "$GITHUB_REF_NAME" = "$(node -p "require('./manifest.json').version")"
+
+      # Before the release, so one that can't be verified is never published.
+      - uses: actions/attest@v4
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css --title "$GITHUB_REF_NAME" --generate-notes

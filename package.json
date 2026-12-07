@@ -1,0 +1,12 @@
+{
+  "name": "obsidian-dusty",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dusty for Obsidian",
+  "license": "MPL-2.0",
+  "main": "main.js",
+  "scripts": {
+    "build": "node bin/build.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}

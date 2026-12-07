@@ -1,0 +1,57 @@
+/* Spring clean's rows dusty as their notes and tasks are, like the file explorer's. */
+.dusty-spring-clean-summary {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.dusty-spring-clean-item {
+  position: relative;
+  padding: var(--size-4-1) var(--size-4-2);
+  border-radius: var(--radius-s);
+  cursor: var(--cursor);
+}
+
+.dusty-spring-clean-item:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.dusty-spring-clean-detail {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+.dusty-spring-clean-item[data-dust="1"] .dusty-spring-clean-name {
+  color: color-mix(in srgb, var(--text-normal) 75%, #b0893f);
+}
+
+.dusty-spring-clean-item[data-dust="2"] .dusty-spring-clean-name {
+  color: color-mix(in srgb, var(--text-normal) 55%, #a07a35);
+}
+
+.dusty-spring-clean-item[data-dust="3"] .dusty-spring-clean-name {
+  color: color-mix(in srgb, var(--text-normal) 40%, #8c6a2f);
+}
+
+.dusty-spring-clean-item[data-dust]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    radial-gradient(circle, rgba(130, 100, 55, 0.7) 0.8px, transparent 1.3px),
+    radial-gradient(circle, rgba(130, 100, 55, 0.55) 0.6px, transparent 1.1px),
+    radial-gradient(circle, rgba(150, 120, 70, 0.6) 1px, transparent 1.5px);
+  background-size: 29px 13px, 41px 19px, 53px 23px;
+  background-position: 4px 3px, 19px 9px, 33px 14px;
+  opacity: 0.3;
+}
+
+.dusty-spring-clean-item[data-dust="2"]::after {
+  opacity: 0.6;
+}
+
+.dusty-spring-clean-item[data-dust="3"]::after {
+  opacity: 0.9;
+  background-size: 17px 9px, 29px 13px, 37px 17px;
+}

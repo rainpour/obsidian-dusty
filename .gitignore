@@ -1,0 +1,7 @@
+# bin/build.mjs makes these from src and the parts and each release attaches them.
+main.js
+styles.css
+# Obsidian saves Dusty's settings and what it remembers here when the folder is linked into a vault.
+data.json
+build/
+.DS_Store
